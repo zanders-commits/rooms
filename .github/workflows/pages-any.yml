@@ -1,0 +1,27 @@
+name: pages-any
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04, windows-latest, macos-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: gp-${{ matrix.os }}
+          path: .
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: gp-${{ matrix.os }}
